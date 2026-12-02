@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075bd8">
+  <title>Studio LaShe</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#061b55,#075bd8 55%,#7026c9);color:#fff;min-height:100vh}
+    main{max-width:720px;margin:auto;padding:24px 16px 40px}
+    header{text-align:center;padding:20px 8px}
+    .logo{width:96px;height:96px;border-radius:24px;object-fit:cover;box-shadow:0 8px 28px #0006}
+    h1{margin:12px 0 6px;font-size:30px} .sub{color:#dbeafe}
+    section{background:#ffffff12;border:1px solid #ffffff35;border-radius:18px;padding:18px;margin:14px 0}
+    label{display:block;font-weight:bold;margin:12px 0 8px}
+    input[type=file]{width:100%;padding:12px;background:#fff;color:#172554;border-radius:10px}
+    button{border:0;border-radius:12px;padding:13px 18px;background:#ffcf33;color:#172554;font-weight:bold;font-size:16px;margin-top:12px}
+    video,img{max-width:100%;border-radius:12px;margin-top:12px} .hint{font-size:14px;line-height:1.5;color:#e0e7ff}
+    .status{padding:12px;border-radius:10px;background:#071b48aa;margin-top:12px}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="icons/icon-192.png" alt="Ikon Studio LaShe">
+    <h1>Studio LaShe</h1>
+    <div class="sub">Studio foto dan video bernyanyi</div>
+  </header>
+  <section>
+    <h2>1. Pilih foto</h2>
+    <label for="photo">Foto wajah</label>
+    <input id="photo" type="file" accept="image/*">
+    <div id="photoPreview"></div>
+  </section>
+  <section>
+    <h2>2. Pilih lagu atau video</h2>
+    <label for="media">Audio atau video dari perangkat</label>
+    <input id="media" type="file" accept="audio/*,video/*">
+    <div id="mediaPreview"></div>
+    <p class="hint">Untuk tahap awal, aplikasi ini hanya menampilkan pratinjau foto dan memutar media pilihan Anda. Gerakan bibir otomatis dengan AI akan kita tambahkan pada tahap berikutnya setelah cara pemrosesan gratis dipilih.</p>
+  </section>
+  <section>
+    <h2>3. Status</h2>
+    <div class="status" id="status">Aplikasi Studio LaShe siap dicoba.</div>
+    <p class="hint">Berkas foto dan media dipilih dari perangkat Anda. Versi awal ini belum mengunggahnya ke internet.</p>
+  </section>
+</main>
+<script>
+  const photo = document.getElementById('photo');
+  const media = document.getElementById('media');
+  const photoPreview = document.getElementById('photoPreview');
+  const mediaPreview = document.getElementById('mediaPreview');
+  const status = document.getElementById('status');
+  let photoUrl, mediaUrl;
+  photo.addEventListener('change', () => {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoPreview.innerHTML = '';
+    const file = photo.files[0]; if (!file) return;
+    photoUrl = URL.createObjectURL(file);
+    const img = document.createElement('img'); img.src = photoUrl; img.alt = 'Pratinjau foto';
+    photoPreview.appendChild(img); status.textContent = 'Foto berhasil dipilih: ' + file.name;
+  });
+  media.addEventListener('change', () => {
+    if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+    mediaPreview.innerHTML = '';
+    const file = media.files[0]; if (!file) return;
+    mediaUrl = URL.createObjectURL(file);
+    const el = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
+    el.src = mediaUrl; el.controls = true; if (el.tagName === 'VIDEO') el.playsInline = true;
+    mediaPreview.appendChild(el); status.textContent = 'Media berhasil dipilih: ' + file.name;
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
